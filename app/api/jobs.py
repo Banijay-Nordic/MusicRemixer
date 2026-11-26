@@ -18,7 +18,7 @@ from app.core.registry import register as registry_register
 from app.core.registry import remove as registry_remove
 from app.pipeline import run_pipeline
 from app.pipeline.download import InvalidYouTubeURL, _set, validate_youtube_url
-from app.pipeline.runner import run_pipeline_from_file
+from app.pipeline.runner import VIDEO_EXTS, run_pipeline_from_file
 
 router = APIRouter(tags=["jobs"])
 
@@ -28,7 +28,7 @@ _background_tasks: set[asyncio.Task] = set()
 
 _ALLOWED_EXTS = frozenset(
     (".mp3", ".wav", ".flac", ".m4a", ".ogg", ".aac", ".opus", ".webm", ".wma")
-)
+) | VIDEO_EXTS  # videofiler: runnern plockar ut ljudet med ffmpeg
 
 
 _TERMINAL_STATUSES = frozenset(("done", "error", "cancelled"))

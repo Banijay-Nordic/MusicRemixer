@@ -56,8 +56,46 @@ def _run_blocking(job: Job, url: str, job_dir: Path) -> None:
     _process(job, source, job_dir)
 
 
+# Videofiler som klippare laddar upp (t.ex. en .mp4 ur Avid eller telefonen).
+# Separeringen och analysen vill ha ljud: ljudspåret plockas ut till WAV först.
+VIDEO_EXTS = frozenset((".mp4", ".mov", ".mkv", ".m4v", ".avi", ".mxf", ".mpg", ".mpeg", ".ts", ".mts"))
+
+
+def _extract_audio_if_video(source: Path, job_dir: Path) -> Path:
+    """Returnera en ljudfil för `source`: videofiler ger `source.wav` (första
+    ljudspåret, originalet tas bort), allt annat returneras orört."""
+    if source.suffix.lower() not in VIDEO_EXTS:
+        return source
+    out = job_dir / "source.wav"
+    result = subprocess.run(
+        [
+            "ffmpeg", "-nostdin", "-v", "error", "-y",
+            "-i", str(source),
+            "-map", "0:a:0", "-vn", "-sn", "-dn",
+            "-c:a", "pcm_s16le", "-ar", "44100", "-ac", "2",
+            str(out),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
+    if result.returncode != 0:
+        out.unlink(missing_ok=True)
+        detail = (result.stderr or "").strip().splitlines()
+        if any("matches no streams" in line for line in detail):
+            raise ValueError("The video file has no audio track")
+        raise ValueError(f"Could not read audio from the video file: {detail[-1] if detail else 'ffmpeg failed'}")
+    # Videon (ofta flera hundra MB) behövs inte efter uttaget.
+    source.unlink(missing_ok=True)
+    return out
+
+
 def _run_blocking_from_file(job: Job, source: Path, job_dir: Path) -> None:
     _check_cancel(job)
+    if source.suffix.lower() in VIDEO_EXTS:
+        _set(job, stage="Extracting audio from video...")
+        source = _extract_audio_if_video(source, job_dir)
+        _check_cancel(job)
     job.duration_sec = _validate_audio(source)
     _process(job, source, job_dir)
 
