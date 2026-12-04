@@ -9,6 +9,12 @@ class JobCancelled(Exception):
     """Raised inside a pipeline stage when the job's cancel flag is set."""
 
 
+
+def stem_url(job_id: str, name: str) -> str:
+    """Relativ adress (inget "/" först): appen serveras under /music-remixer/ i Toolbox,
+    så en absolut /api/... skulle hamna hos portalen i stället för hos appen."""
+    return f"api/jobs/{job_id}/stems/{name}.wav"
+
 @dataclass
 class Job:
     id: str

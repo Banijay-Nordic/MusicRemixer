@@ -1,4 +1,4 @@
-import Multitrack from "/vendor/multitrack.js";
+import Multitrack from "../vendor/multitrack.js";
 import { fmtTime } from "./utils.js";
 import {
   STEM_NAMES, STEM_COLORS, PROGRESS_COLOR,
@@ -797,7 +797,7 @@ export function wireUpAudio(jobId, stems, duration, thumbnail) {
 
   stemsChip.textContent = `${stems.length} Stems`;
   if (dlAllStemsBtn) {
-    dlAllStemsBtn.href = `/api/jobs/${jobId}/stems.zip`;
+    dlAllStemsBtn.href = `api/jobs/${jobId}/stems.zip`;
     dlAllStemsBtn.download = "";
     dlAllStemsBtn.classList.remove("hidden");
   }
@@ -818,7 +818,7 @@ export function wireUpAudio(jobId, stems, duration, thumbnail) {
       const stemParam = active.join(",");
       const volParam = active.map((n) => (mixerState[n]?.volume ?? 1).toFixed(4)).join(",");
       const pitchParam = active.map((n) => (mixerState[n]?.pitch ?? 0)).join(",");
-      const url = `/api/jobs/${jobId}/remix.wav?stems=${encodeURIComponent(stemParam)}&volumes=${encodeURIComponent(volParam)}&pitches=${encodeURIComponent(pitchParam)}`;
+      const url = `api/jobs/${jobId}/remix.wav?stems=${encodeURIComponent(stemParam)}&volumes=${encodeURIComponent(volParam)}&pitches=${encodeURIComponent(pitchParam)}`;
       const a = document.createElement("a");
       a.href = url;
       a.download = "";

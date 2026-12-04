@@ -201,7 +201,7 @@ export async function importSession(file) {
   const stems = Object.fromEntries(STEM_NAMES.map((n) => [n, sanitizeEntry(data.stems[n])]));
 
   // Verify the job still exists on the server.
-  const res = await fetch(`/api/jobs/${data.job_id}`);
+  const res = await fetch(`api/jobs/${data.job_id}`);
   if (!res.ok) {
     throw new Error("Job not found on server — it may have expired");
   }

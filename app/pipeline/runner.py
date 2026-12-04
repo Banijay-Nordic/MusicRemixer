@@ -9,7 +9,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from app.core.config import MAX_DURATION_SEC
-from app.core.models import Job, JobCancelled
+from app.core.models import Job, JobCancelled, stem_url
 from app.core.persistence import save_job
 from app.core.registry import remove as registry_remove
 from app.pipeline.analyze import analyze
@@ -45,7 +45,7 @@ def _process(job: Job, source: Path, job_dir: Path) -> None:
     found = collect(stems_root, job_dir)
     # The source (100-300 MB) is not used after separation.
     cleanup_source(job_dir)
-    job.stems = [{"name": name, "url": f"/api/jobs/{job.id}/stems/{name}.wav"} for name in found]
+    job.stems = [{"name": name, "url": stem_url(job.id, name)} for name in found]
     _check_cancel(job)
 
 

@@ -172,7 +172,7 @@ function applyState(state) {
 }
 
 async function probeJob(jobId) {
-  const r = await fetch(`/api/jobs/${jobId}`);
+  const r = await fetch(`api/jobs/${jobId}`);
   if (!r.ok) {
     if (r.status === 404) throw new Error("Job no longer exists on the server");
     throw new Error(`Job probe failed: ${r.status}`);
@@ -196,7 +196,7 @@ function connectEvents(jobId) {
 
   const open = () => {
     if (isStale()) return;
-    const es = new EventSource(`/api/jobs/${jobId}/events`);
+    const es = new EventSource(`api/jobs/${jobId}/events`);
     setEventSource(es);
 
     es.onmessage = (ev) => {
@@ -258,7 +258,7 @@ async function cancelCurrentJob() {
   jobCancelBtn.disabled = true;
   jobCancelBtn.textContent = "Cancelling…";
   try {
-    await fetch(`/api/jobs/${id}/cancel`, { method: "POST" });
+    await fetch(`api/jobs/${id}/cancel`, { method: "POST" });
     // The next SSE frame (or the REST probe in connectEvents) will
     // surface the cancelled state and hide the button via applyState.
   } catch {
@@ -328,11 +328,11 @@ export function wireJobForm() {
         if (!file) throw new Error("No file selected");
         const fd = new FormData();
         fd.append("file", file);
-        res = await fetch("/api/jobs/upload", { method: "POST", body: fd });
+        res = await fetch("api/jobs/upload", { method: "POST", body: fd });
       } else {
         const postUrlText = document.getElementById("post-url-text");
         if (postUrlText) postUrlText.textContent = urlInput.value;
-        res = await fetch("/api/jobs", {
+        res = await fetch("api/jobs", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ url: urlInput.value }),

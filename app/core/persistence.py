@@ -4,7 +4,7 @@ import json
 import logging
 
 from app.core.config import JOBS_DIR
-from app.core.models import Job
+from app.core.models import Job, stem_url
 
 logger = logging.getLogger("stemdeck.persistence")
 
@@ -52,7 +52,8 @@ def load_all_jobs() -> None:
                 key_confidence=state.get("key_confidence"),
                 lufs=state.get("lufs"),
                 peak_db=state.get("peak_db"),
-                stems=state.get("stems", []),
+                # Adressen räknas om ur namnet: jobb sparade före 2026-12-04 bär absoluta /api/...
+                stems=[{**st, "url": stem_url(state["job_id"], st["name"])} for st in state.get("stems", [])],
                 created_at=state.get("created_at", job_dir.stat().st_mtime),
             )
             register(job)

@@ -96,7 +96,7 @@ function render(history) {
 async function openEntry(entry, item) {
   item.disabled = true;
   try {
-    const r = await fetch(`/api/jobs/${entry.jobId}`);
+    const r = await fetch(`api/jobs/${entry.jobId}`);
     if (r.status === 404) {
       persist(load().filter((h) => h.jobId !== entry.jobId));
       render(load());
@@ -116,7 +116,7 @@ async function openEntry(entry, item) {
 async function prune() {
   const history = load();
   const alive = await Promise.all(history.map(async (h) => {
-    try { return (await fetch(`/api/jobs/${h.jobId}`)).status !== 404; } catch { return true; }
+    try { return (await fetch(`api/jobs/${h.jobId}`)).status !== 404; } catch { return true; }
   }));
   const kept = history.filter((_, i) => alive[i]);
   if (kept.length !== history.length) persist(kept);
