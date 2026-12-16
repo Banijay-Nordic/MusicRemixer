@@ -20,8 +20,8 @@ dependencies = [
     "torchaudio>=2.10",
     # WAV read/write for the Demucs stage (libsndfile).
     "soundfile>=0.12",
-    # pillow/filelock are transitive (torch, librosa); floors here keep the
-    # Trivy fixes from regressing on a re-lock.
+    # pillow (via torchvision) and filelock (via torch) are transitive;
+    # floors here keep the Trivy fixes from regressing on a re-lock.
     "pillow>=13.0.0",
     "filelock>=4.2.1",
     # BPM + key analysis on the downloaded source. Pulls numpy/scipy/numba.
@@ -32,9 +32,9 @@ dependencies = [
     "pyloudnorm>=0.1.1",
     "python-multipart>=0.0.27",
     "audio-separator>=0.44.1",
-    # audio-separator imports onnxruntime to list execution providers even
-    # for torch models like BS-RoFormer; the old <1.20 pin had no recorded
-    # reason and only held back security and Python-version updates.
+    # audio-separator imports onnxruntime at module level (it runs MDX .onnx
+    # models; BS-RoFormer is a torch checkpoint). The old <1.20 pin had no
+    # recorded reason (a6ffed0); BS-RoFormer runs fine on 1.32.
     "onnxruntime>=1.20",
 ]
 

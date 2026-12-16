@@ -69,7 +69,7 @@ stop() {
         kill -9 "$pid" 2>/dev/null || true
     fi
     # kill any in-flight demucs children spawned by the app
-    pkill -f "python -m demucs" 2>/dev/null || true
+    pkill -f "_demucs_worker.py" 2>/dev/null || true
     rm -f "$PID_FILE"
     echo "stopped"
 }

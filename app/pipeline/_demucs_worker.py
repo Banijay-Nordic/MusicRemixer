@@ -11,6 +11,7 @@ the output layout is the same: <out>/<model>/<source stem>/<source>.wav.
 Stderr: tqdm progress from apply_model (parsed by separate._read_progress).
 Exit code: 0 on success, non-zero on failure.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -54,8 +55,14 @@ def separate_file(model_name: str, device: str, out_dir: Path, source: Path) -> 
     mean, std = ref.mean(), ref.std()
     wav = (wav - mean) / std
     sources = apply_model(
-        model, wav[None], device=device, shifts=1, split=True, overlap=0.25,
-        progress=True, num_workers=0,
+        model,
+        wav[None],
+        device=device,
+        shifts=1,
+        split=True,
+        overlap=0.25,
+        progress=True,
+        num_workers=0,
     )[0]
     sources = sources * std + mean
 

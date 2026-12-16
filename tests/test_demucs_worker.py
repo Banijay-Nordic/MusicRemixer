@@ -1,6 +1,7 @@
 """The Demucs stage must write its stems without torchaudio.save(): since
 torchaudio 2.9 that call needs torchcodec, and `python -m demucs` crashed on
 the first stem. The worker reads and writes WAV with soundfile instead."""
+
 from __future__ import annotations
 
 import types
