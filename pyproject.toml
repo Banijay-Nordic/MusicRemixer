@@ -2,7 +2,7 @@
 name = "stemdeck"
 version = "0.1.0"
 description = "Paste a YouTube URL, get audio stems split into a DAW-style player."
-requires-python = ">=3.10"
+requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
@@ -10,16 +10,20 @@ dependencies = [
     # the node runtime set in download.py; without it downloads get 403.
     "yt-dlp[default]>=2026.08.19",
     "demucs>=4.0.1",
-    # Pin torch/torchaudio to 2.6.x — torchaudio 2.7+ removed its built-in
-    # audio writer and now requires the separate `torchcodec` package, which
-    # has ABI issues with torch 2.11. Demucs 4.0.1 calls torchaudio.save() to
-    # write stems, so it breaks on 2.7+.
-    "torch>=2.6,<2.7",
-    "torchaudio>=2.6,<2.7",
-    # torchaudio 2.6 dispatches WAV writes through libsndfile via soundfile.
-    # Without this, demucs crashes on save with "Couldn't find appropriate
-    # backend to handle uri ... drums.wav".
+    # torch 2.10+ (CVE-2026-24747). torchaudio 2.9+ routes save()/load()
+    # through the separate torchcodec package, so Demucs's own CLI (which
+    # writes stems with torchaudio.save) no longer works. We never call the
+    # demucs CLI: app/pipeline/_demucs_worker.py runs the model through
+    # demucs's Python API and reads/writes WAV with soundfile. torchaudio is
+    # only needed because demucs imports it.
+    "torch>=2.10",
+    "torchaudio>=2.10",
+    # WAV read/write for the Demucs stage (libsndfile).
     "soundfile>=0.12",
+    # pillow/filelock are transitive (torch, librosa); floors here keep the
+    # Trivy fixes from regressing on a re-lock.
+    "pillow>=13.0.0",
+    "filelock>=4.2.1",
     # BPM + key analysis on the downloaded source. Pulls numpy/scipy/numba.
     "librosa>=0.10",
     # ITU-R BS.1770 integrated-loudness (LUFS) measurement for the
@@ -28,7 +32,10 @@ dependencies = [
     "pyloudnorm>=0.1.1",
     "python-multipart>=0.0.27",
     "audio-separator>=0.44.1",
-    "onnxruntime<1.20",
+    # audio-separator imports onnxruntime to list execution providers even
+    # for torch models like BS-RoFormer; the old <1.20 pin had no recorded
+    # reason and only held back security and Python-version updates.
+    "onnxruntime>=1.20",
 ]
 
 [project.optional-dependencies]
@@ -47,7 +54,7 @@ build-backend = "hatchling.build"
 packages = ["app"]
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py312"
 line-length = 100
 exclude = ["jobs", ".run", "static/vendor"]
 

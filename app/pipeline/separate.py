@@ -52,8 +52,11 @@ def _run_demucs_on_file(job: Job, source: Path, out_dir: Path, model: str, progr
     scaled to the range [progress_offset, 1.0]."""
     from app.pipeline.download import _set
 
+    # Our own worker, not `python -m demucs`: the demucs CLI writes stems with
+    # torchaudio.save(), which needs torchcodec since torchaudio 2.9.
+    worker = Path(__file__).parent / "_demucs_worker.py"
     cmd = [
-        sys.executable, "-m", "demucs",
+        sys.executable, str(worker),
         "-n", model,
         "-d", DEMUCS_DEVICE,
         "-o", str(out_dir),
